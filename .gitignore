@@ -81,3 +81,17 @@ $RECYCLE.BIN/
 *.key
 *.cert
 *.secret
+
+## Other items that need to be hidden
+ansible/inventory/**/hosts.yml
+ansible/inventory/**/group_vars/**/*.yml
+ansible/inventory/**/host_vars/**/*.yml
+ansible/collections/
+vault.yml
+vault_pass*
+.vault_pass*
+
+!*.example
+
+.venv/
+.ansible/
