@@ -83,6 +83,7 @@ $RECYCLE.BIN/
 *.secret
 
 ## Other items that need to be hidden
+docs/current-state.md
 ansible/inventory/**/hosts.yml
 ansible/inventory/**/group_vars/**/*.yml
 ansible/inventory/**/host_vars/**/*.yml
