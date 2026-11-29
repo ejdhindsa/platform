@@ -1,0 +1,16 @@
+[project]
+name = "platform"
+version = "0.1.0"
+description = "Infrastructure as code and observability stack for my VPS"
+readme = "README.md"
+authors = [
+    { name = "Ekamjot Singh", email = "141810307+ejdhindsa@users.noreply.github.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "ansible-core>=2.22.0",
+    "ansible-lint>=26.11.1",
+]
+
+[tool.uv]
+package = false
