@@ -1,0 +1,8 @@
+---
+docker_log_max_size: "10m"
+docker_log_max_file: "3"
+docker_edge_network_name: "edge"
+docker_edge_network_subnet: "172.20.0.0/24"
+docker_users:
+  - "{{ admin_user | default('admin') }}"
+  - "{{ deploy_user | default('deploy') }}"
