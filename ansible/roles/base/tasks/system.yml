@@ -1,0 +1,88 @@
+---
+- name: Install base packages
+  ansible.builtin.apt:
+    name: "{{ base_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Set host timezone
+  community.general.timezone:
+    name: "{{ base_timezone }}"
+
+- name: Ensure time sync is enabled
+  ansible.builtin.systemd_service:
+    name: systemd-timesyncd
+    enabled: true
+    state: started
+
+- name: Configure unattended-upgrades auto-upgrades
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+
+- name: Enable and start unattended-upgrades
+  ansible.builtin.systemd_service:
+    name: unattended-upgrades
+    enabled: true
+    state: started
+
+- name: Check if swapfile already exists
+  ansible.builtin.stat:
+    path: "{{ base_swap_path }}"
+  register: base_swapfile_stat
+
+- name: Create swapfile
+  ansible.builtin.command:
+    cmd: "fallocate -l {{ base_swap_size_mb }}M {{ base_swap_path }}"
+    creates: "{{ base_swap_path }}"
+
+- name: Enforce swapfile permissions
+  ansible.builtin.file:
+    path: "{{ base_swap_path }}"
+    owner: root
+    group: root
+    mode: "0600"
+  when: base_swapfile_stat.stat.exists or not ansible_check_mode
+
+- name: Check swapfile format
+  ansible.builtin.command:
+    cmd: "blkid -o value -s TYPE {{ base_swap_path }}"
+  register: base_swapfile_type
+  check_mode: false
+  changed_when: false
+  failed_when: false
+
+- name: Format swapfile
+  ansible.builtin.command:
+    cmd: "mkswap {{ base_swap_path }}"
+  when: base_swapfile_type.stdout | trim != 'swap'
+  changed_when: true
+
+- name: Check active swap devices
+  ansible.builtin.command:
+    cmd: swapon --show=NAME --noheadings
+  register: base_active_swaps
+  check_mode: false
+  changed_when: false
+
+- name: Enable swapfile
+  ansible.builtin.command:
+    cmd: "swapon {{ base_swap_path }}"
+  when: base_swap_path not in base_active_swaps.stdout_lines
+  changed_when: true
+
+- name: Persist swapfile in /etc/fstab
+  ansible.posix.mount:
+    path: none
+    src: "{{ base_swap_path }}"
+    fstype: swap
+    opts: sw
+    passno: "0"
+    dump: "0"
+    state: present

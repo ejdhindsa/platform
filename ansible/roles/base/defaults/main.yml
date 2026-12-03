@@ -1,0 +1,18 @@
+---
+base_timezone: "{{ host_timezone | default('UTC') }}"
+base_swap_path: "{{ swap_path | default('/swapfile') }}"
+base_swap_size_mb: "{{ swap_size_mb | default(2048) }}"
+base_packages:
+  - unattended-upgrades
+  - fail2ban
+  - zsh
+  - curl
+  - git
+base_admin_user: "{{ admin_user | default('admin') }}"
+base_admin_shell: /usr/bin/zsh
+base_admin_ssh_public_keys: "{{ admin_ssh_public_keys | default([]) }}"
+base_deploy_user: "{{ deploy_user | default('deploy') }}"
+base_deploy_ssh_public_key: "{{ deploy_ssh_public_key | default('') }}"
+base_deploy_forced_command: "{{ deploy_forced_command | default('/usr/local/bin/deploy-wrapper') }}"
+base_ssh_port: "{{ ssh_port | default(22) }}"
+base_ssh_allowed_users: "{{ [base_admin_user, base_deploy_user] | reject('equalto', '') | list }}"
