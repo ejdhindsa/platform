@@ -1,0 +1,13 @@
+---
+- name: Configure VPS Base Infrastructure
+  hosts: vps
+  become: true
+  gather_facts: true
+
+  roles:
+    - role: base
+      tags: [base]
+    - role: firewall
+      tags: [firewall]
+    - role: docker
+      tags: [docker]
