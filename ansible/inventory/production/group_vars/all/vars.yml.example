@@ -1,0 +1,23 @@
+---
+# Copy to vars.yml (gitignored) and replace with your real server values.
+
+# --- Users and SSH Keys ---
+admin_user: admin
+admin_ssh_public_keys:
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPlaceholderAdminKey admin@workstation"
+
+deploy_user: deploy
+deploy_ssh_public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPlaceholderDeployKey ci@deploy"
+deploy_forced_command: "/usr/local/bin/deploy-wrapper"
+
+# --- Host & SSH Settings ---
+ssh_port: 2222
+host_timezone: "UTC"
+swap_size_mb: 2048
+swap_path: "/swapfile"
+
+# --- Docker Settings ---
+docker_log_max_size: "10m"
+docker_log_max_file: "3"
+docker_edge_network_name: "edge"
+docker_edge_network_subnet: "172.20.0.0/24"
