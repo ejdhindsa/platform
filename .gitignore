@@ -93,6 +93,7 @@ vault_pass*
 .vault_pass*
 
 !*.example
+!*.example.*
 
 .venv/
 .ansible/
