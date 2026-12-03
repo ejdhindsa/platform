@@ -1,0 +1,61 @@
+---
+- name: Assert admin SSH keys are defined and non-placeholder
+  ansible.builtin.assert:
+    that:
+      - base_admin_ssh_public_keys is defined
+      - base_admin_ssh_public_keys is iterable
+      - base_admin_ssh_public_keys is not string
+      - base_admin_ssh_public_keys | length > 0
+      - base_admin_ssh_public_keys | select('match', '^REPLACE_WITH_REAL_') | list | length == 0
+    fail_msg: "Set valid SSH public keys in admin_ssh_public_keys before running the base role."
+
+- name: Ensure admin user exists
+  ansible.builtin.user:
+    name: "{{ base_admin_user }}"
+    shell: "{{ base_admin_shell }}"
+    create_home: true
+    state: present
+
+- name: Configure admin sudoers drop-in
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/{{ base_admin_user }}"
+    owner: root
+    group: root
+    mode: "0440"
+    content: "{{ base_admin_user }} ALL=(ALL) ALL\n"
+    validate: "/usr/sbin/visudo -cf %s"
+
+- name: Configure admin SSH authorized keys
+  ansible.posix.authorized_key:
+    user: "{{ base_admin_user }}"
+    key: "{{ base_admin_ssh_public_keys | join('\n') }}"
+    exclusive: true
+    state: present
+
+- name: Ensure deploy user exists
+  ansible.builtin.user:
+    name: "{{ base_deploy_user }}"
+    shell: /bin/bash
+    create_home: true
+    state: present
+
+- name: Enforce deploy home directory permissions
+  ansible.builtin.file:
+    path: "/home/{{ base_deploy_user }}"
+    state: directory
+    owner: "{{ base_deploy_user }}"
+    group: "{{ base_deploy_user }}"
+    mode: "0750"
+
+- name: Configure deploy forced-command SSH key
+  ansible.posix.authorized_key:
+    user: "{{ base_deploy_user }}"
+    key: "{{ base_deploy_ssh_public_key }}"
+    key_options: >-
+      command="{{ base_deploy_forced_command }}",no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-pty
+    exclusive: true
+    state: present
+  when:
+    - base_deploy_ssh_public_key is defined
+    - base_deploy_ssh_public_key | length > 0
+    - not base_deploy_ssh_public_key.startswith('REPLACE_WITH_REAL_')

@@ -1,0 +1,10 @@
+# Managed by Ansible - Do not edit manually
+Port {{ base_ssh_port | default(22) }}
+PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
+KbdInteractiveAuthentication no
+X11Forwarding no
+{% if base_ssh_allowed_users is defined and base_ssh_allowed_users | length > 0 %}
+AllowUsers {{ base_ssh_allowed_users | join(' ') }}
+{% endif %}
